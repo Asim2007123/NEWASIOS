@@ -1,0 +1,469 @@
+systemctl --user stop cane 2>/dev/null
+cd ~/cane_project
+cp cane.py cane.py.bak9 2>/dev/null
+source ~/cane/bin/activate
+cat > cane.py <<'EOF'
+import glob, json, os, re, time, threading, subprocess, serial, wave, hashlib
+import urllib.request
+import cv2
+from flask import Flask, Response, jsonify
+from picamera2 import Picamera2
+from ultralytics import YOLO
+
+OBSTACLE_CM = 100
+DANGER_CM = 30
+WARN_GAP = 2.5
+FRESH_SEC = 1.5
+LOCATION_EVERY = 60
+HEADING_OFFSET = 0
+LEAD = 0.15
+
+VOICE = "/home/asim/voices/ar_JO-kareem-medium.onnx"
+PIPER = "/home/asim/cane/bin/piper"
+CACHE = "/home/asim/voices/cache"
+os.makedirs(CACHE, exist_ok=True)
+
+AR = {
+    "person": "شخص", "chair": "كرسي", "couch": "كنبة", "bed": "سرير",
+    "dining table": "ترابيزة", "tv": "تلفزيون", "laptop": "لابتوب",
+    "bottle": "إزازة", "cup": "كوباية", "car": "عربية",
+    "bicycle": "عجلة", "motorcycle": "موتوسيكل", "bus": "أوتوبيس",
+    "truck": "عربية نقل", "train": "قطر", "boat": "مركب",
+    "dog": "كلب", "cat": "قطة", "horse": "حصان", "cow": "بقرة", "sheep": "خروف",
+    "bench": "كنبة طويلة", "potted plant": "نبات", "toilet": "حمام",
+    "sink": "حوض", "refrigerator": "تلاجة", "oven": "فرن",
+    "microwave": "ميكروويف", "book": "كتاب", "cell phone": "موبايل",
+    "traffic light": "إشارة مرور", "stop sign": "علامة وقوف",
+    "fire hydrant": "حنفية حريق", "parking meter": "عداد انتظار",
+    "backpack": "شنطة ضهر", "suitcase": "شنطة سفر", "umbrella": "شمسية",
+    "vase": "فازة", "clock": "ساعة حيطة",
+}
+
+SIDES = ["على الشمال", "قدامك", "على اليمين"]
+UNKNOWN = "عائق قدامك، ممكن يكون جدار أو حاجة مش معروفة"
+DIRS = ["شمال", "شمال شرق", "شرق", "جنوب شرق", "جنوب", "جنوب غرب", "غرب", "شمال غرب"]
+
+state = {
+    "d": 999, "fix": 0, "lat": 0, "lon": 0, "sat": 0, "hdg": -1,
+    "sd": 0, "sdmb": 0, "esp": False,
+    "last": "", "objects": [], "fps": 0, "warn": "", "dir": "",
+    "voice_ready": False,
+    "v5": None, "under_now": False, "under_past": False,
+    "temp": None, "load": 0, "sink": "", "vol": "", "bt": [],
+}
+latest = {"jpg": None}
+recent = {"dets": [], "t": 0}
+lock = threading.Lock()
+
+def run(cmd, timeout=3):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout).stdout.strip()
+    except Exception:
+        return ""
+
+def read_esp():
+    while True:
+        try:
+            ports = glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*")
+            if not ports:
+                state["esp"] = False
+                time.sleep(2)
+                continue
+            ser = serial.Serial(ports[0], 115200, timeout=1)
+            while True:
+                line = ser.readline().decode(errors="ignore").strip()
+                if line.startswith("{"):
+                    try:
+                        state.update(json.loads(line))
+                        state["esp"] = True
+                    except ValueError:
+                        pass
+        except Exception:
+            state["esp"] = False
+            time.sleep(2)
+
+threading.Thread(target=read_esp, daemon=True).start()
+
+def sys_loop():
+    while True:
+        s = {}
+        out = run(["vcgencmd", "pmic_read_adc"])
+        m = re.search(r"EXT5V_V volt\(\d+\)=([\d.]+)V", out)
+        s["v5"] = round(float(m.group(1)), 2) if m else None
+        try:
+            val = int(run(["vcgencmd", "get_throttled"]).split("=")[1], 16)
+        except Exception:
+            val = 0
+        s["under_now"] = bool(val & 0x1)
+        s["under_past"] = bool(val & 0x10000)
+        m = re.search(r"([\d.]+)", run(["vcgencmd", "measure_temp"]))
+        s["temp"] = float(m.group(1)) if m else None
+        s["load"] = round(os.getloadavg()[0], 2)
+        desc = run(["wpctl", "inspect", "@DEFAULT_AUDIO_SINK@"])
+        m = re.search(r'node.description = "([^"]+)"', desc)
+        s["sink"] = m.group(1) if m else ""
+        s["vol"] = run(["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"]).replace("Volume: ", "")
+        bt = run(["bluetoothctl", "devices", "Connected"])
+        s["bt"] = [l.split(" ", 2)[2] for l in bt.splitlines() if l.startswith("Device") and len(l.split(" ", 2)) == 3]
+        state.update(s)
+        time.sleep(3)
+
+threading.Thread(target=sys_loop, daemon=True).start()
+
+speaker = None
+_flip = [0]
+
+def clip(text):
+    path = os.path.join(CACHE, hashlib.md5(text.encode()).hexdigest() + ".wav")
+    if not os.path.exists(path):
+        tmp = path + ".tmp.wav"
+        subprocess.run([PIPER, "--model", VOICE, "--output_file", tmp],
+                       input=text, text=True, capture_output=True, timeout=60)
+        if os.path.exists(tmp):
+            os.rename(tmp, path)
+    return path if os.path.exists(path) else None
+
+def join_wavs(paths):
+    _flip[0] ^= 1
+    out = f"/tmp/cane_msg_{_flip[0]}.wav"
+    chunks, params = [], None
+    for p in paths:
+        with wave.open(p, "rb") as w:
+            if params is None:
+                params = w.getparams()
+            chunks.append(w.readframes(w.getnframes()))
+    silence = b"\x00" * (int(params.framerate * LEAD) * params.sampwidth * params.nchannels)
+    with wave.open(out, "wb") as o:
+        o.setparams(params)
+        o.writeframes(silence)
+        for c in chunks:
+            o.writeframes(c)
+    return out
+
+def play(paths, urgent=False):
+    global speaker
+    paths = [p for p in paths if p]
+    if not paths:
+        return False
+    busy = speaker is not None and speaker.poll() is None
+    if busy and not urgent:
+        return False
+    if busy:
+        speaker.terminate()
+    try:
+        speaker = subprocess.Popen(["paplay", join_wavs(paths)])
+        return True
+    except Exception:
+        return False
+
+def fallback(text, urgent):
+    global speaker
+    busy = speaker is not None and speaker.poll() is None
+    if busy and not urgent:
+        return False
+    if busy:
+        speaker.terminate()
+    speaker = subprocess.Popen(["espeak-ng", "-v", "ar", "-s", "140", text])
+    return True
+
+def say(text, urgent=False):
+    def work():
+        p = None
+        if state["voice_ready"]:
+            try:
+                p = clip(text)
+            except Exception:
+                p = None
+        if p:
+            play([p], urgent)
+        else:
+            fallback(text, urgent)
+    threading.Thread(target=work, daemon=True).start()
+    return True
+
+def pregen():
+    texts = ["العصاية جاهزة", "انتبه", "قف", UNKNOWN] + SIDES + list(AR.values()) \
+            + [f"على بعد {n} سنتي" for n in range(10, 101, 10)]
+    for t in texts:
+        try:
+            clip(t)
+        except Exception:
+            pass
+    state["voice_ready"] = True
+    say("العصاية جاهزة", urgent=True)
+
+fallback("العصاية بتجهز", True)
+threading.Thread(target=pregen, daemon=True).start()
+
+def warn_loop():
+    last = 0
+    prev_d = 999
+    prev_key = None
+    prev_danger = False
+    clear_since = time.time()
+    while True:
+        time.sleep(0.05)
+        d = state["d"]
+        now = time.time()
+        if d >= OBSTACLE_CM:
+            if now - clear_since > 3:
+                prev_key = None
+                prev_danger = False
+                prev_d = 999
+            continue
+        clear_since = now
+
+        busy = speaker is not None and speaker.poll() is None
+        danger = d <= DANGER_CM
+        escalate = (danger and not prev_danger) or (prev_d - d >= 30)
+        if busy and not escalate:
+            continue
+        if now - last < WARN_GAP and not escalate:
+            continue
+
+        dets = []
+        if now - recent["t"] <= FRESH_SEC:
+            dets = [x for x in recent["dets"] if x["name"] in AR]
+        key = "unknown"
+        seq = []
+        if prev_key is None:
+            seq.append("انتبه")
+        if dets:
+            center = [x for x in dets if 160 <= x["cx"] <= 480] or dets
+            best = max(center, key=lambda x: x["area"])
+            key = best["name"]
+            side = SIDES[0] if best["cx"] < 213 else SIDES[2] if best["cx"] > 427 else SIDES[1]
+            seq += [AR[best["name"]], side]
+        elif prev_key is None:
+            seq.append(UNKNOWN)
+        n = max(10, min(100, int(round(d / 10.0)) * 10))
+        seq.append(f"على بعد {n} سنتي")
+        if danger and not prev_danger:
+            seq.insert(0, "قف")
+
+        ok = False
+        if state["voice_ready"]:
+            try:
+                ok = play([clip(t) for t in seq], urgent=escalate)
+            except Exception:
+                ok = False
+        if not ok:
+            fallback(" ".join(seq), escalate)
+        state["warn"] = " ".join(seq)
+        state["last"] = state["warn"]
+        prev_key = key
+        prev_d = d
+        prev_danger = danger
+        last = now
+
+threading.Thread(target=warn_loop, daemon=True).start()
+
+def heading_name():
+    h = state["hdg"]
+    if h is None or h < 0:
+        return ""
+    h = (h + HEADING_OFFSET) % 360
+    return DIRS[int(round(h / 45.0)) % 8]
+
+def reverse_geocode(lat, lon):
+    try:
+        url = ("https://nominatim.openstreetmap.org/reverse?format=json&zoom=18"
+               f"&accept-language=ar&lat={lat}&lon={lon}")
+        req = urllib.request.Request(url, headers={"User-Agent": "smart-cane"})
+        with urllib.request.urlopen(req, timeout=3) as r:
+            name = json.loads(r.read().decode()).get("display_name", "")
+        return "، ".join(name.split(", ")[:3])
+    except Exception:
+        return ""
+
+next_loc = time.time() + LOCATION_EVERY
+
+def announce_location():
+    global next_loc
+    parts = []
+    dn = heading_name()
+    if dn:
+        parts.append(f"اتجاهك {dn}")
+    if state["fix"]:
+        place = reverse_geocode(state["lat"], state["lon"])
+        if place:
+            parts.append(f"الموقع الحالي {place}")
+        else:
+            parts.append(f"الموقع الحالي خط عرض {state['lat']:.4f} وخط طول {state['lon']:.4f}")
+    else:
+        parts.append("الجي بي إس لسه بيدور على أقمار")
+    say("، ".join(parts))
+    next_loc = time.time() + LOCATION_EVERY
+
+PAGE = """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>العصاية الذكية</title>
+<style>
+body{font-family:sans-serif;background:#111;color:#eee;margin:0;padding:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:#1d1d1d;border-radius:12px;padding:14px}
+h3{margin:0 0 8px;color:#8ab4f8}
+img{width:100%;border-radius:8px}
+.big{font-size:2em;font-weight:bold}
+.bar{height:14px;background:#333;border-radius:7px;overflow:hidden}
+#fill{height:100%;background:#4caf50;width:0}
+#needle{width:0;height:0;margin:10px auto;border-left:14px solid transparent;
+border-right:14px solid transparent;border-bottom:70px solid #f44336;transition:transform .3s}
+.ok{color:#4caf50}.warn{color:#ff9800}.bad{color:#f44336}
+button{background:#8ab4f8;border:0;border-radius:8px;padding:10px 16px;font-size:1em;margin-top:8px}
+small{color:#999}
+a{color:#8ab4f8}
+</style></head><body>
+<h2>العصاية الذكية</h2>
+<div class="grid">
+<div class="card" style="grid-column:1/-1"><h3>الكاميرا</h3><img src="/video">
+<div>الكاميرا شايفة: <b id="objs">--</b></div><small id="fps"></small></div>
+
+<div class="card"><h3>آخر تحذير</h3>
+<div class="big" style="font-size:1.3em" id="warn">--</div></div>
+
+<div class="card"><h3>الباور</h3>
+<div class="big" id="v5">--</div><div id="pstat">--</div>
+<small id="pextra"></small></div>
+
+<div class="card"><h3>الصوت</h3>
+<div id="sink">--</div><div id="bt"></div><div id="vol"></div>
+<div id="vr"></div>
+<button onclick="fetch('/test_sound')">جرّب الصوت</button></div>
+
+<div class="card"><h3>المسافة (ألتراسونيك)</h3>
+<div class="big"><span id="d">--</span> سم</div>
+<div class="bar"><div id="fill"></div></div></div>
+
+<div class="card"><h3>الـGPS</h3>
+<div id="gps">--</div><div><a id="map" target="_blank">افتح على الخريطة</a></div></div>
+
+<div class="card"><h3>الكومباس</h3><div class="big"><span id="hdg">--</span>° <small id="dir"></small></div>
+<div id="needle"></div></div>
+
+<div class="card"><h3>كارت الـSD</h3><div class="big" id="sd">--</div><small>بيسجّل log.csv كل 5 ثواني</small></div>
+
+<div class="card"><h3>الـESP32</h3><div class="big" id="esp">--</div></div>
+
+<div class="card"><h3>الريسبيري</h3>
+<div>حرارة: <b id="temp">--</b>°</div><div>حِمل المعالج: <b id="load">--</b></div></div>
+</div>
+<script>
+function $(i){return document.getElementById(i)}
+async function tick(){
+ try{
+  const s = await (await fetch('/data')).json();
+  $('d').textContent = s.d>=999?'مفيش حاجة':s.d;
+  const f = $('fill'); const pct = s.d>=100?0:Math.max(0,100-s.d);
+  f.style.width = pct+'%'; f.style.background = s.d<=30?'#f44336':(s.d<=60?'#ff9800':'#4caf50');
+  $('objs').textContent = s.objects.length ? s.objects.join('، ') : 'مفيش حاجة';
+  $('fps').textContent = 'سرعة التعرف: '+s.fps+' إطار/ثانية';
+  $('warn').textContent = s.warn || '--';
+  $('gps').textContent = s.fix
+    ? ('lat '+s.lat.toFixed(6)+' , lon '+s.lon.toFixed(6)+' ('+s.sat+' أقمار)')
+    : ('بيدوّر على أقمار... ('+s.sat+')');
+  $('map').href = s.fix ? ('https://www.google.com/maps?q='+s.lat+','+s.lon) : '#';
+  $('hdg').textContent = s.hdg<0?'--':s.hdg;
+  $('dir').textContent = s.dir || '';
+  $('needle').style.transform = 'rotate('+(s.hdg<0?0:s.hdg)+'deg)';
+  $('esp').textContent = s.esp?'متصل':'مش متصل';
+  $('esp').className = 'big '+(s.esp?'ok':'bad');
+  $('sd').textContent = s.sd ? ('شغال ('+s.sdmb+' MB)') : 'مش شغال';
+  $('sd').className = 'big '+(s.sd?'ok':'bad');
+  $('temp').textContent = s.temp===null?'--':s.temp;
+  $('load').textContent = s.load;
+  if(s.v5===null){ $('v5').textContent='--'; $('pstat').textContent='مش قادر أقرا الجهد'; }
+  else{
+   $('v5').textContent = s.v5+' V';
+   let c='ok', t='الباور تمام';
+   if(s.v5<4.65){c='bad';t='الباور ناقص';}
+   else if(s.v5<4.8){c='warn';t='الباور ضعيف شوية';}
+   else if(s.v5>5.3){c='bad';t='الباور زايد';}
+   if(s.under_now){c='bad';t='نقص كهرباء دلوقتي';}
+   $('v5').className='big '+c; $('pstat').textContent=t; $('pstat').className=c;
+  }
+  $('pextra').textContent = s.under_past ? 'حصل نقص كهرباء من وقت ما اشتغل' : '';
+  $('sink').textContent = s.sink ? ('المخرج: '+s.sink) : 'مفيش مخرج صوت';
+  $('bt').textContent = s.bt.length ? ('بلوتوث متصل: '+s.bt.join('، ')) : 'مفيش بلوتوث متصل';
+  $('vol').textContent = s.vol ? ('الصوت: '+s.vol) : '';
+  $('vr').textContent = s.voice_ready ? 'الجمل الصوتية جاهزة' : 'بيجهّز الجمل الصوتية...';
+ }catch(e){}
+}
+setInterval(tick,700); tick();
+</script></body></html>"""
+
+app = Flask(__name__)
+
+@app.route("/")
+def index():
+    return PAGE
+
+@app.route("/data")
+def data():
+    return jsonify(state)
+
+@app.route("/test_sound")
+def test_sound():
+    say("تجربة الصوت، واحد اتنين تلاتة", urgent=True)
+    return "ok"
+
+def gen():
+    while True:
+        state["_watch"] = time.time()
+        with lock:
+            jpg = latest["jpg"]
+        if jpg:
+            yield (b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + jpg + b"\r\n")
+        time.sleep(0.1)
+
+@app.route("/video")
+def video():
+    return Response(gen(), mimetype="multipart/x-mixed-replace; boundary=frame")
+
+threading.Thread(
+    target=lambda: app.run(host="0.0.0.0", port=5000, threaded=True),
+    daemon=True).start()
+
+model = YOLO("yolov8n.pt")
+cam = Picamera2()
+cam.configure(cam.create_preview_configuration(main={"size": (640, 480), "format": "RGB888"}))
+cam.start()
+
+t0 = time.time(); frames = 0
+while True:
+    frame = cam.capture_array()
+    res = model(frame, imgsz=320, conf=0.4, verbose=False)[0]
+
+    dets = []
+    for b in res.boxes:
+        name = res.names[int(b.cls)]
+        x1, y1, x2, y2 = b.xyxy[0].tolist()
+        dets.append({"name": name, "conf": float(b.conf),
+                     "cx": (x1 + x2) / 2, "area": (x2 - x1) * (y2 - y1)})
+    if dets:
+        recent["dets"] = dets
+        recent["t"] = time.time()
+    state["objects"] = [f"{AR.get(x['name'], x['name'])} {int(x['conf'] * 100)}%" for x in dets]
+    state["dir"] = heading_name()
+
+    if time.time() - state.get("_watch", 0) < 3 and time.time() - state.get("_enc", 0) > 0.25:
+        state["_enc"] = time.time()
+        small = cv2.resize(res.plot(), (320, 240))
+        ok, buf = cv2.imencode(".jpg", small, [cv2.IMWRITE_JPEG_QUALITY, 50])
+        if ok:
+            with lock:
+                latest["jpg"] = buf.tobytes()
+
+    frames += 1
+    if time.time() - t0 >= 2:
+        state["fps"] = round(frames / (time.time() - t0), 1)
+        frames = 0; t0 = time.time()
+
+    if time.time() >= next_loc and state["d"] >= OBSTACLE_CM and state["voice_ready"]:
+        next_loc = time.time() + 10
+        threading.Thread(target=announce_location, daemon=True).start()
+
+    time.sleep(0.05)
+EOF
+python3 -m py_compile cane.py && echo SYNTAX_OK
+كود الرسبيري
