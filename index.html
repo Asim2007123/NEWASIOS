@@ -183,4 +183,530 @@
             margin-bottom: 4px;
         }
         .supervisor-box h3 {
-            font
+            font-size: 1.45rem;
+            color: #fff;
+            direction: ltr;
+        }
+        .group-title {
+            color: var(--accent);
+            font-size: 1.2rem;
+            margin: 18px 0 12px;
+        }
+        .team-card {
+            background: var(--surface);
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--surface-light);
+        }
+        .team-card h4 {
+            color: #fff;
+            font-size: 1.05rem;
+            direction: ltr;
+        }
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .copy-btn {
+            background: var(--accent);
+            color: #0f172a;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        pre {
+            background: #020617;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            direction: ltr;
+            text-align: left;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+            font-size: 0.86rem;
+            max-height: 380px;
+            border: 1px solid var(--surface-light);
+        }
+        footer {
+            background: #020617;
+            text-align: center;
+            padding: 28px 20px;
+            color: var(--muted);
+            border-top: 1px solid var(--surface-light);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="#about">عن المشروع</a>
+        <a href="#how-it-works">شغال إزاي؟</a>
+        <a href="#gallery">صور وكواليس</a>
+        <a href="#team">فريق العمل</a>
+        <a href="#code">الأكواد</a>
+    </nav>
+
+    <header>
+        <span class="badge">كلية الهندسة - جامعة فاروس 2026</span>
+        <h1>العصا الذكية للمكفوفين | Smart Cane</h1>
+        <p>نظام هندسي متكامل يدمج ESP32 مع Raspberry Pi 5 والكاميرا والحساسات لمساعدة المكفوفين على التنقل بأمان وتنبيههم صوتياً ومكانياً.</p>
+        <a href="#gallery" class="btn">استعراض الصور والفيديوهات</a>
+    </header>
+
+    <div class="container">
+
+        <section id="about">
+            <h2 class="section-title">فايدة المشروع وبيعمل إيه؟</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <h3>الهدف الأساسي</h3>
+                    <p>توفير وسيلة تنقل أكثر أماناً واستقلالية للمكفوفين وضعاف البصر لتقليل مخاطر الاصطدام بالعوائق اليومية.</p>
+                </div>
+                <div class="card">
+                    <h3>إدراك المحيط</h3>
+                    <p>قياس المسافة أمام المستخدم عبر Ultrasonic مع كاميرا متصلة بـ Raspberry Pi 5 للتعرف على الأجسام والعوائق.</p>
+                </div>
+                <div class="card">
+                    <h3>تنبيه وتسجيل</h3>
+                    <p>إطلاق تنبيهات صوتية وضوئية وبازر، مع تحديد الموقع عبر GPS والبوصلة وتسجيل البيانات على كارت SD.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="how-it-works">
+            <h2 class="section-title">المشروع شغال إزاي؟</h2>
+            <div class="grid-2">
+                <div class="card">
+                    <span class="step-num">1</span>
+                    <h3>قراءة الحساسات (ESP32)</h3>
+                    <p>يقرأ حساس المسافة (GPIO 5/18)، والبوصلة (I2C)، والـ GPS (Serial2)، ويسجل log.csv على كارت SD، ويرسل JSON كل 200ms.</p>
+                </div>
+                <div class="card">
+                    <span class="step-num">2</span>
+                    <h3>الرؤية الحاسوبية (Raspberry Pi 5)</h3>
+                    <p>يشغّل Picamera2 مع YOLOv8n لاكتشاف العوائق وتحديد اتجاهها (شمال / قدامك / يمين) وتحديث لوحة Flask.</p>
+                </div>
+                <div class="card">
+                    <span class="step-num">3</span>
+                    <h3>التنبيه الفوري</h3>
+                    <p>يفعّل LED والبازر حسب قرب العائق، وينطق الرسائل العربية عبر Piper TTS مع fallback إلى espeak-ng.</p>
+                </div>
+                <div class="card">
+                    <span class="step-num">4</span>
+                    <h3>المتابعة والموقع</h3>
+                    <p>يعرض حالة البطارية والحرارة والاتصال، ويعلن الاتجاه والموقع الجغرافي بشكل دوري عند خلو الطريق.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="gallery">
+            <h2 class="section-title">فيديوهات وصور الكواليس والتجميع</h2>
+            <div class="grid-2" style="margin-bottom: 22px;">
+                <div class="media-card">
+                    <video controls preload="metadata">
+                        <source src="smart/WhatsApp Video 2026-12-21 at 9.14.13 PM.mp4" type="video/mp4">
+                    </video>
+                    <div class="caption">فيديو كواليس وتجميع المشروع (1)</div>
+                </div>
+                <div class="media-card">
+                    <video controls preload="metadata">
+                        <source src="smart/WhatsApp Video 2026-12-21 at 9.14.13 PM (1).mp4" type="video/mp4">
+                    </video>
+                    <div class="caption">فيديو كواليس وتجميع المشروع (2)</div>
+                </div>
+                <div class="media-card">
+                    <video controls preload="metadata">
+                        <source src="smart/WhatsApp Video 2026-12-21 at 9.14.13 PM (2).mp4" type="video/mp4">
+                    </video>
+                    <div class="caption">فيديو كواليس وتجميع المشروع (3)</div>
+                </div>
+                <div class="media-card">
+                    <video controls preload="metadata">
+                        <source src="smart/WhatsApp Video 2026-12-21 at 9.14.13 PM (3).mp4" type="video/mp4">
+                    </video>
+                    <div class="caption">فيديو كواليس وتجميع المشروع (4)</div>
+                </div>
+            </div>
+
+            <div class="grid-3">
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.13.45 PM.jpeg" alt="Smart Cane 1" loading="lazy"><div class="caption">توثيق المشروع — صورة 1</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.13.46 PM.jpeg" alt="Smart Cane 2" loading="lazy"><div class="caption">توثيق المشروع — صورة 2</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.13.55 PM.jpeg" alt="Smart Cane 3" loading="lazy"><div class="caption">توثيق المشروع — صورة 3</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM.jpeg" alt="Smart Cane 4" loading="lazy"><div class="caption">توثيق المشروع — صورة 4</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (1).jpeg" alt="Smart Cane 5" loading="lazy"><div class="caption">توثيق المشروع — صورة 5</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (2).jpeg" alt="Smart Cane 6" loading="lazy"><div class="caption">توثيق المشروع — صورة 6</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (3).jpeg" alt="Smart Cane 7" loading="lazy"><div class="caption">توثيق المشروع — صورة 7</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (4).jpeg" alt="Smart Cane 8" loading="lazy"><div class="caption">توثيق المشروع — صورة 8</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (5).jpeg" alt="Smart Cane 9" loading="lazy"><div class="caption">توثيق المشروع — صورة 9</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (6).jpeg" alt="Smart Cane 10" loading="lazy"><div class="caption">توثيق المشروع — صورة 10</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (7).jpeg" alt="Smart Cane 11" loading="lazy"><div class="caption">توثيق المشروع — صورة 11</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (8).jpeg" alt="Smart Cane 12" loading="lazy"><div class="caption">توثيق المشروع — صورة 12</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (9).jpeg" alt="Smart Cane 13" loading="lazy"><div class="caption">توثيق المشروع — صورة 13</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (10).jpeg" alt="Smart Cane 14" loading="lazy"><div class="caption">توثيق المشروع — صورة 14</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (11).jpeg" alt="Smart Cane 15" loading="lazy"><div class="caption">توثيق المشروع — صورة 15</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (12).jpeg" alt="Smart Cane 16" loading="lazy"><div class="caption">توثيق المشروع — صورة 16</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (13).jpeg" alt="Smart Cane 17" loading="lazy"><div class="caption">توثيق المشروع — صورة 17</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (14).jpeg" alt="Smart Cane 18" loading="lazy"><div class="caption">توثيق المشروع — صورة 18</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (15).jpeg" alt="Smart Cane 19" loading="lazy"><div class="caption">توثيق المشروع — صورة 19</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (16).jpeg" alt="Smart Cane 20" loading="lazy"><div class="caption">توثيق المشروع — صورة 20</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (17).jpeg" alt="Smart Cane 21" loading="lazy"><div class="caption">توثيق المشروع — صورة 21</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (18).jpeg" alt="Smart Cane 22" loading="lazy"><div class="caption">توثيق المشروع — صورة 22</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (19).jpeg" alt="Smart Cane 23" loading="lazy"><div class="caption">توثيق المشروع — صورة 23</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (20).jpeg" alt="Smart Cane 24" loading="lazy"><div class="caption">توثيق المشروع — صورة 24</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (21).jpeg" alt="Smart Cane 25" loading="lazy"><div class="caption">توثيق المشروع — صورة 25</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (22).jpeg" alt="Smart Cane 26" loading="lazy"><div class="caption">توثيق المشروع — صورة 26</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (23).jpeg" alt="Smart Cane 27" loading="lazy"><div class="caption">توثيق المشروع — صورة 27</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (24).jpeg" alt="Smart Cane 28" loading="lazy"><div class="caption">توثيق المشروع — صورة 28</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (25).jpeg" alt="Smart Cane 29" loading="lazy"><div class="caption">توثيق المشروع — صورة 29</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (26).jpeg" alt="Smart Cane 30" loading="lazy"><div class="caption">توثيق المشروع — صورة 30</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (27).jpeg" alt="Smart Cane 31" loading="lazy"><div class="caption">توثيق المشروع — صورة 31</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (28).jpeg" alt="Smart Cane 32" loading="lazy"><div class="caption">توثيق المشروع — صورة 32</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (29).jpeg" alt="Smart Cane 33" loading="lazy"><div class="caption">توثيق المشروع — صورة 33</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (30).jpeg" alt="Smart Cane 34" loading="lazy"><div class="caption">توثيق المشروع — صورة 34</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (31).jpeg" alt="Smart Cane 35" loading="lazy"><div class="caption">توثيق المشروع — صورة 35</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (32).jpeg" alt="Smart Cane 36" loading="lazy"><div class="caption">توثيق المشروع — صورة 36</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (33).jpeg" alt="Smart Cane 37" loading="lazy"><div class="caption">توثيق المشروع — صورة 37</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (34).jpeg" alt="Smart Cane 38" loading="lazy"><div class="caption">توثيق المشروع — صورة 38</div></div>
+                <div class="media-card"><img src="smart/WhatsApp Image 2026-12-21 at 9.14.10 PM (35).jpeg" alt="Smart Cane 39" loading="lazy"><div class="caption">توثيق المشروع — صورة 39</div></div>
+            </div>
+        </section>
+
+        <section id="team">
+            <h2 class="section-title">الإشراف وفريق العمل</h2>
+            <div class="supervisor-box">
+                <span>Under the supervision of</span>
+                <h3>Prof. Dr. Ibrahim Baghdady</h3>
+            </div>
+
+            <h3 class="group-title">Team Members — Girls</h3>
+            <div class="grid-3">
+                <div class="team-card"><h4>Lamar Mohammad</h4></div>
+                <div class="team-card"><h4>Judy Amr</h4></div>
+                <div class="team-card"><h4>Habeba Masoud</h4></div>
+                <div class="team-card"><h4>Mariam Salah</h4></div>
+                <div class="team-card"><h4>Shimmaa Eslam</h4></div>
+            </div>
+
+            <h3 class="group-title">Team Members — Boys</h3>
+            <div class="grid-3">
+                <div class="team-card"><h4>Assem Amir</h4></div>
+                <div class="team-card"><h4>Ahmed Medhat</h4></div>
+                <div class="team-card"><h4>Ahmed Eslam</h4></div>
+                <div class="team-card"><h4>Mostafa Mahmoud</h4></div>
+                <div class="team-card"><h4>Moaz Mostafa</h4></div>
+            </div>
+        </section>
+
+        <section id="code">
+            <h2 class="section-title">أكواد المشروع</h2>
+
+            <div class="card" style="margin-bottom: 20px;">
+                <div class="code-header">
+                    <h3>ESP32 Firmware (Smart_Cane_ESP32.ino)</h3>
+                    <button type="button" class="copy-btn" onclick="copyCode('esp-code')">نسخ الكود</button>
+                </div>
+                <pre><code id="esp-code">#include &lt;Wire.h&gt;
+#include &lt;SPI.h&gt;
+#include &lt;SD.h&gt;
+#include &lt;TinyGPSPlus.h&gt;
+
+const int TRIG = 5, ECHO = 18, BUZ = 4, LED = 2;
+const int SD_CS = 15, SD_SCK = 14, SD_MISO = 19, SD_MOSI = 23;
+const bool PASSIVE_BUZZER = false;
+
+TinyGPSPlus gps;
+int compassType = 0;
+bool sdOk = false;
+uint32_t sdMB = 0;
+unsigned long lastSdTry = 0, lastLog = 0;
+
+void feedGPS() { while (Serial2.available()) gps.encode(Serial2.read()); }
+
+void initSD() {
+  SPI.begin(SD_SCK, SD_MISO, SD_MOSI, SD_CS);
+  sdOk = SD.begin(SD_CS, SPI);
+  if (sdOk) {
+    sdMB = SD.cardSize() / (1024 * 1024);
+    if (!SD.exists("/log.csv")) {
+      File f = SD.open("/log.csv", FILE_WRITE);
+      if (f) { f.println("sec,dist,hdg,lat,lon,sat"); f.close(); }
+    }
+  }
+}
+
+void logSD(int dist, int hdg) {
+  File f = SD.open("/log.csv", FILE_APPEND);
+  if (!f) { sdOk = false; return; }
+  f.printf("%lu,%d,%d,%.6f,%.6f,%d\n", millis() / 1000, dist, hdg,
+           gps.location.isValid() ? gps.location.lat() : 0.0,
+           gps.location.isValid() ? gps.location.lng() : 0.0,
+           gps.satellites.isValid() ? (int)gps.satellites.value() : 0);
+  f.close();
+}
+
+void initCompass() {
+  Wire.begin(21, 22);
+  Wire.beginTransmission(0x0D);
+  if (Wire.endTransmission() == 0) {
+    compassType = 2;
+    Wire.beginTransmission(0x0D); Wire.write(0x0B); Wire.write(0x01); Wire.endTransmission();
+    Wire.beginTransmission(0x0D); Wire.write(0x09); Wire.write(0x1D); Wire.endTransmission();
+    return;
+  }
+  Wire.beginTransmission(0x1E);
+  if (Wire.endTransmission() == 0) {
+    compassType = 1;
+    Wire.beginTransmission(0x1E); Wire.write(0x02); Wire.write(0x00); Wire.endTransmission();
+  }
+}
+
+int16_t rdBE() { uint8_t a = Wire.read(); uint8_t b = Wire.read(); return (int16_t)((a &lt;&lt; 8) | b); }
+int16_t rdLE() { uint8_t a = Wire.read(); uint8_t b = Wire.read(); return (int16_t)((b &lt;&lt; 8) | a); }
+
+int readHeading() {
+  int16_t x, y, z;
+  if (compassType == 1) {
+    Wire.beginTransmission(0x1E); Wire.write(0x03); Wire.endTransmission();
+    if (Wire.requestFrom((uint8_t)0x1E, (uint8_t)6) != 6) return -1;
+    x = rdBE(); z = rdBE(); y = rdBE();
+  } else if (compassType == 2) {
+    Wire.beginTransmission(0x0D); Wire.write(0x00); Wire.endTransmission();
+    if (Wire.requestFrom((uint8_t)0x0D, (uint8_t)6) != 6) return -1;
+    x = rdLE(); y = rdLE(); z = rdLE();
+  } else return -1;
+  float h = atan2((float)y, (float)x) * 180.0 / PI;
+  if (h &lt; 0) h += 360;
+  return (int)h;
+}
+
+float readOnce() {
+  digitalWrite(TRIG, LOW); delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  long d = pulseIn(ECHO, HIGH, 25000);
+  feedGPS();
+  if (d == 0) return 999;
+  float cm = d * 0.0343 / 2;
+  if (cm &lt; 4) return 999;
+  return cm;
+}
+
+float readCm() {
+  float v[5];
+  for (int i = 0; i &lt; 5; i++) { v[i] = readOnce(); delay(12); }
+  for (int i = 0; i &lt; 4; i++)
+    for (int j = i + 1; j &lt; 5; j++)
+      if (v[j] &lt; v[i]) { float t = v[i]; v[i] = v[j]; v[j] = t; }
+  return v[2];
+}
+
+void setAlarm(bool on) {
+  digitalWrite(LED, on);
+  if (PASSIVE_BUZZER) { if (on) tone(BUZ, 2000); else noTone(BUZ); }
+  else digitalWrite(BUZ, on);
+}
+
+bool alarmOn = false;
+unsigned long lastToggle = 0, lastSend = 0;
+
+void setup() {
+  Serial.begin(115200);
+  Serial2.begin(9600, SERIAL_8N1, 16, 17);
+  pinMode(TRIG, OUTPUT); pinMode(ECHO, INPUT);
+  pinMode(BUZ, OUTPUT);  pinMode(LED, OUTPUT);
+  initCompass();
+  initSD();
+  for (int i = 0; i &lt; 3; i++) { setAlarm(true); delay(300); setAlarm(false); delay(300); }
+}
+
+void loop() {
+  feedGPS();
+  float dist = readCm();
+  unsigned long now = millis();
+
+  if (dist &gt; 100) {
+    setAlarm(false); alarmOn = false;
+  } else if (dist &lt;= 30) {
+    setAlarm(true); alarmOn = true; lastToggle = now;
+  } else {
+    unsigned long gap = map((long)dist, 30, 100, 100, 800);
+    if (alarmOn &amp;&amp; now - lastToggle &gt;= 60) { setAlarm(false); alarmOn = false; lastToggle = now; }
+    else if (!alarmOn &amp;&amp; now - lastToggle &gt;= gap) { setAlarm(true); alarmOn = true; lastToggle = now; }
+  }
+
+  int hdg = readHeading();
+
+  if (!sdOk &amp;&amp; now - lastSdTry &gt;= 5000) { initSD(); lastSdTry = now; }
+  if (sdOk &amp;&amp; now - lastLog &gt;= 5000) { logSD((int)dist, hdg); lastLog = now; }
+
+  if (now - lastSend &gt;= 200) {
+    bool fix = gps.location.isValid();
+    Serial.printf("{\"d\":%d,\"fix\":%d,\"lat\":%.6f,\"lon\":%.6f,\"sat\":%d,\"hdg\":%d,\"sd\":%d,\"sdmb\":%u}\n",
+      (int)dist, fix ? 1 : 0,
+      fix ? gps.location.lat() : 0.0, fix ? gps.location.lng() : 0.0,
+      gps.satellites.isValid() ? (int)gps.satellites.value() : 0,
+      hdg, sdOk ? 1 : 0, (unsigned)sdMB);
+    lastSend = now;
+  }
+}</code></pre>
+            </div>
+
+            <div class="card">
+                <div class="code-header">
+                    <h3>Raspberry Pi 5 Code (cane.py)</h3>
+                    <button type="button" class="copy-btn" onclick="copyCode('pi-code')">نسخ الكود</button>
+                </div>
+                <pre><code id="pi-code">import glob, json, os, re, time, threading, subprocess, serial, wave, hashlib
+import urllib.request
+import cv2
+from flask import Flask, Response, jsonify
+from picamera2 import Picamera2
+from ultralytics import YOLO
+
+OBSTACLE_CM = 100
+DANGER_CM = 30
+WARN_GAP = 2.5
+FRESH_SEC = 1.5
+LOCATION_EVERY = 60
+HEADING_OFFSET = 0
+LEAD = 0.15
+
+VOICE = "/home/asim/voices/ar_JO-kareem-medium.onnx"
+PIPER = "/home/asim/cane/bin/piper"
+CACHE = "/home/asim/voices/cache"
+os.makedirs(CACHE, exist_ok=True)
+
+app = Flask(__name__)
+
+camera = Picamera2()
+config = camera.create_video_configuration(main={"size": (640, 480), "format": "RGB888"})
+camera.configure(config)
+camera.start()
+model = YOLO("yolov8n.pt")
+
+def speak(text):
+    if not text: return
+    hashed = hashlib.md5(text.encode()).hexdigest()
+    out = os.path.join(CACHE, f"{hashed}.wav")
+    if not os.path.exists(out):
+        try:
+            p = subprocess.run([PIPER, "-m", VOICE, "-f", out], input=text.encode(), capture_output=True, timeout=4)
+            if p.returncode != 0: out = None
+        except Exception: out = None
+    if out and os.path.exists(out):
+        subprocess.run(["ffplay", "-nodisp", "-autoexit", out], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+lat, lon, sat, hdg, dist, fix, sd_ok, sd_mb = 0, 0, 0, 0, 999, False, False, 0
+lock = threading.Lock()
+
+def serial_reader():
+    global lat, lon, sat, hdg, dist, fix, sd_ok, sd_mb
+    ser = serial.Serial('/dev/ttyAMA0', 115200, timeout=1)
+    while True:
+        try:
+            line = ser.readline().decode('utf-8').strip()
+            if not line: continue
+            data = json.loads(line)
+            with lock:
+                dist = data.get('d', 999)
+                fix = bool(data.get('fix', 0))
+                lat = data.get('lat', 0.0)
+                lon = data.get('lon', 0.0)
+                sat = data.get('sat', 0)
+                hdg = data.get('hdg', 0)
+                sd_ok = bool(data.get('sd', 0))
+                sd_mb = data.get('sdmb', 0)
+        except Exception: pass
+
+threading.Thread(target=serial_reader, daemon=True).start()
+
+def yolo_worker():
+    last_speak_time = 0
+    while True:
+        try:
+            img = camera.capture_array()
+            results = model.predict(img, imgsz=320, conf=0.5, verbose=False)
+            objs = results[0].boxes
+
+            with lock:
+                cur_dist = dist
+                current_fix = fix
+                current_loc = (lat, lon)
+
+            detected = False
+            if objs:
+                for cls, box in zip(objs.cls, objs.xywh):
+                    name = model.names[int(cls)]
+                    x, y, w, h = box[0]
+                    if name in ['person', 'chair', 'bench', 'traffic light', 'stop sign', 'car', 'truck']:
+                        detected = True
+                        break
+
+            if cur_dist &lt;= OBSTACLE_CM:
+                if time.time() - last_speak_time &gt; WARN_GAP:
+                    if cur_dist &lt;= DANGER_CM:
+                        threading.Thread(target=speak, args=("خطر، عائق قريب جداً",)).start()
+                    else:
+                        threading.Thread(target=speak, args=("عائق أمامك",)).start()
+                    last_speak_time = time.time()
+            elif detected:
+                if time.time() - last_speak_time &gt; WARN_GAP:
+                    threading.Thread(target=speak, args=("تنبيه، جسم متحرك أمامك",)).start()
+                    last_speak_time = time.time()
+
+            time.sleep(0.1)
+        except Exception: pass
+
+threading.Thread(target=yolo_worker, daemon=True).start()
+
+@app.route('/status')
+def status():
+    with lock:
+        return jsonify({
+            'dist': dist, 'fix': fix, 'lat': lat, 'lon': lon,
+            'sat': sat, 'hdg': hdg, 'sd_ok': sd_ok, 'sd_mb': sd_mb,
+            'status': 'OK' if fix else 'GPS SEARCHING'
+        })
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, threaded=True)</code></pre>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <p>Smart Cane Project — Pharos University in Alexandria © 2026</p>
+    </footer>
+
+    <script>
+        function copyCode(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const code = el.textContent;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).then(() => alert('تم نسخ الكود')).catch(() => fallbackCopy(code));
+            } else {
+                fallbackCopy(code);
+            }
+        }
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            alert('تم نسخ الكود');
+        }
+    </script>
+</body>
+</html>
