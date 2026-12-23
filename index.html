@@ -3,17 +3,377 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مشروع العصا الذكية</title>
+    <title>العصا الذكية للمكفوفين | Smart Cane Project</title>
+    <style>
+        :root {
+            --bg: #0b1120;
+            --surface: #1e293b;
+            --surface-light: #334155;
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+        nav {
+            background: rgba(11, 17, 32, 0.92);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--surface-light);
+            padding: 14px 20px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        nav a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        nav a:hover {
+            color: var(--accent);
+        }
+        header {
+            background: linear-gradient(135deg, #020617 0%, #0f172a 55%, #1e293b 100%);
+            text-align: center;
+            padding: 75px 20px 55px;
+            border-bottom: 2px solid var(--accent);
+        }
+        header .badge {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            margin-bottom: 14px;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+        }
+        header h1 {
+            font-size: 2.6rem;
+            color: #fff;
+            margin-bottom: 12px;
+        }
+        header p {
+            color: var(--muted);
+            font-size: 1.1rem;
+            max-width: 760px;
+            margin: 0 auto 24px;
+        }
+        .btn {
+            display: inline-block;
+            background: var(--accent);
+            color: #0f172a;
+            padding: 12px 26px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .btn:hover {
+            background: var(--accent-hover);
+        }
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        section {
+            margin-bottom: 60px;
+        }
+        .section-title {
+            font-size: 1.75rem;
+            color: var(--accent);
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: var(--accent);
+            margin: 10px auto 0;
+            border-radius: 2px;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 18px;
+        }
+        .card {
+            background: var(--surface);
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid var(--surface-light);
+        }
+        .card h3 {
+            color: #fff;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        .card p {
+            color: var(--muted);
+            font-size: 0.96rem;
+        }
+        .step-num {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            background: var(--accent);
+            color: #0f172a;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .media-card {
+            background: var(--surface);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--surface-light);
+        }
+        .media-card img, .media-card video {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+            display: block;
+            background: #000;
+        }
+        .media-card .caption {
+            padding: 12px 14px;
+            text-align: center;
+            font-size: 0.92rem;
+            color: var(--text);
+        }
+        .supervisor-box {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            padding: 22px;
+            text-align: center;
+            max-width: 560px;
+            margin: 0 auto 28px;
+        }
+        .supervisor-box span {
+            color: var(--accent);
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .supervisor-box h3 {
+            font-size: 1.45rem;
+            color: #fff;
+            direction: ltr;
+        }
+        .group-title {
+            color: var(--accent);
+            font-size: 1.2rem;
+            margin: 18px 0 12px;
+        }
+        .team-card {
+            background: var(--surface);
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--surface-light);
+        }
+        .team-card h4 {
+            color: #fff;
+            font-size: 1.05rem;
+            direction: ltr;
+        }
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .copy-btn {
+            background: var(--accent);
+            color: #0f172a;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        pre {
+            background: #020617;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            direction: ltr;
+            text-align: left;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+            font-size: 0.86rem;
+            max-height: 380px;
+            border: 1px solid var(--surface-light);
+        }
+        footer {
+            background: #020617;
+            text-align: center;
+            padding: 28px 20px;
+            color: var(--muted);
+            border-top: 1px solid var(--surface-light);
+            font-size: 0.9rem;
+        }
+    </style>
 </head>
 <body>
-    <h1>مرحباً بكم في مشروع العصا الذكية</h1>
-    <p>هذه الصفحة التجريبية للمشروع.</p>
-</body>
-</html>
-#include <Wire.h>
-#include <SPI.h>
-#include <SD.h>
-#include <TinyGPSPlus.h>
+
+    <nav>
+        <a href="#about">عن المشروع</a>
+        <a href="#how-it-works">شغال إزاي؟</a>
+        <a href="#gallery">صور وكواليس</a>
+        <a href="#team">فريق العمل</a>
+        <a href="#code">الأكواد</a>
+    </nav>
+
+    <header>
+        <span class="badge">كلية الهندسة - جامعة فاروس 2026</span>
+        <h1>العصا الذكية للمكفوفين | Smart Cane</h1>
+        <p>نظام هندسي متكامل يدمج ESP32 مع Raspberry Pi 5 والكاميرا والحساسات لمساعدة المكفوفين على التنقل بأمان وتنبيههم صوتياً ومكانياً.</p>
+        <a href="#gallery" class="btn">استعراض الصور والفيديوهات</a>
+    </header>
+
+    <div class="container">
+
+        <section id="about">
+            <h2 class="section-title">فايدة المشروع وبيعمل إيه؟</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <h3>الهدف الأساسي</h3>
+                    <p>توفير وسيلة تنقل أكثر أماناً واستقلالية للمكفوفين وضعاف البصر لتقليل مخاطر الاصطدام بالعوائق اليومية.</p>
+                </div>
+                <div class="card">
+                    <h3>إدراك المحيط</h3>
+                    <p>قياس المسافة أمام المستخدم عبر Ultrasonic مع كاميرا متصلة بـ Raspberry Pi 5 للتعرف على الأجسام والعوائق.</p>
+                </div>
+                <div class="card">
+                    <h3>تنبيه وتسجيل</h3>
+                    <p>إطلاق تنبيهات صوتية وضوئية وبازر، مع تحديد الموقع عبر GPS والبوصلة وتسجيل البيانات على كارت SD.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="how-it-works">
+            <h2 class="section-title">المشروع شغال إزاي؟</h2>
+            <div class="grid-2">
+                <div class="card">
+                    <span class="step-num">1</span>
+                    <h3>قراءة الحساسات (ESP32)</h3>
+                    <p>يقرأ حساس المسافة (GPIO 5/18)، والبوصلة (I2C)، والـ GPS (Serial2)، ويسجل log.csv على كارت SD، ويرسل JSON كل 200ms.</p>
+                </div>
+                <div class="card">
+                    <span class="step-num">2</span>
+                    <h3>الرؤية الحاسوبية (Raspberry Pi 5)</h3>
+                    <p>يشغّل Picamera2 مع YOLOv8n لاكتشاف العوائق وتحديد اتجاهها (شمال / قدامك / يمين) وتحديث لوحة Flask.</p>
+                </div>
+                <div class="card">
+                    <span class="step-num">3</span>
+                    <h3>التنبيه الفوري</h3>
+                    <p>يفعّل LED والبازر حسب قرب العائق، وينطق الرسائل العربية عبر Piper TTS مع fallback إلى espeak-ng.</p>
+                </div>
+                <div class="card">
+                    <span class="step-num">4</span>
+                    <h3>المتابعة والموقع</h3>
+                    <p>يعرض حالة البطارية والحرارة والاتصال، ويعلن الاتجاه والموقع الجغرافي بشكل دوري عند خلو الطريق.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="gallery">
+            <h2 class="section-title">فيديوهات وصور الكواليس والتجميع</h2>
+            <div class="grid-2" style="margin-bottom: 22px;">
+                <div class="media-card">
+                    <video controls preload="metadata">
+                        <source src="behind-the-scenes.mp4" type="video/mp4">
+                    </video>
+                    <div class="caption">فيديو كواليس التصميم والتجميع</div>
+                </div>
+                <div class="media-card">
+                    <video controls preload="metadata">
+                        <source src="final-project.mp4" type="video/mp4">
+                    </video>
+                    <div class="caption">الفيديو الختامي للشكل النهائي</div>
+                </div>
+            </div>
+            <div class="grid-3">
+                <div class="media-card"><img src="28CBF008-51A7-4E56-AF60-5A42DCB7DB9C.jpeg" alt="مكونات Raspberry Pi 5 والكاميرا"><div class="caption">مكونات Raspberry Pi 5 وCamera Module 2</div></div>
+                <div class="media-card"><img src="52761429-8ED4-4FF7-89F0-9AFE48CDECE0.jpeg" alt="حامل ومكونات الدائرة"><div class="caption">حامل ومكونات التجميع</div></div>
+                <div class="media-card"><img src="F3027956-1C10-48D3-B466-926F5883C3B0.jpeg" alt="كواليس العمل على العصا"><div class="caption">كواليس العمل الجماعي على العصا</div></div>
+                <div class="media-card"><img src="0EB4D70B-8958-4AE3-8844-60AEBF8D7014.jpeg" alt="بريدبورد ومقاومات"><div class="caption">تجهيز Breadboard والمقاومات</div></div>
+                <div class="media-card"><img src="E87A66CF-360B-410B-BD46-2BA9D062E2B8.jpeg" alt="اختبار النظام على اللابتوب"><div class="caption">اختبار التوصيلات والبرمجة</div></div>
+                <div class="media-card"><img src="9A5E923A-BB1D-4B36-9553-935BAEE9A8E3.jpeg" alt="قطع إلكترونية ومفاتيح"><div class="caption">قطع إلكترونية وأسلاك</div></div>
+                <div class="media-card"><img src="0C693EFB-2DC2-497A-B0FB-5184CDB26E56.jpeg" alt="توصيلات وتجارب"><div class="caption">توصيلات وتجارب أولية</div></div>
+                <div class="media-card"><img src="2F4FE673-258D-48D7-8799-F976B1AB787B.jpeg" alt="بطارية ووحدة ESP32"><div class="caption">البطارية ووحدة ESP32</div></div>
+                <div class="media-card"><img src="D57789B8-09AD-4092-BB8D-80D8987302CE.jpeg" alt="تركيب الحساسات على العصا"><div class="caption">تركيب الحساسات على جسم العصا</div></div>
+                <div class="media-card"><img src="844827DF-1989-4693-B4F3-492019273F3B.jpeg" alt="وحدة HW-125 microSD"><div class="caption">وحدة HW-125 microSD</div></div>
+            </div>
+        </section>
+
+        <section id="team">
+            <h2 class="section-title">الإشراف وفريق العمل</h2>
+            <div class="supervisor-box">
+                <span>Under the supervision of</span>
+                <h3>Prof. Dr. Ibrahim Baghdady</h3>
+            </div>
+
+            <h3 class="group-title">Team Members — Girls</h3>
+            <div class="grid-3">
+                <div class="team-card"><h4>Lamar Mohammad</h4></div>
+                <div class="team-card"><h4>Judy Amr</h4></div>
+                <div class="team-card"><h4>Habeba Masoud</h4></div>
+                <div class="team-card"><h4>Mariam Salah</h4></div>
+                <div class="team-card"><h4>Shimmaa Eslam</h4></div>
+            </div>
+
+            <h3 class="group-title">Team Members — Boys</h3>
+            <div class="grid-3">
+                <div class="team-card"><h4>Assem Amir</h4></div>
+                <div class="team-card"><h4>Ahmed Medhat</h4></div>
+                <div class="team-card"><h4>Ahmed Eslam</h4></div>
+                <div class="team-card"><h4>Mostafa Mahmoud</h4></div>
+                <div class="team-card"><h4>Moaz Mostafa</h4></div>
+            </div>
+        </section>
+
+        <section id="code">
+            <h2 class="section-title">أكواد المشروع</h2>
+
+            <div class="card" style="margin-bottom: 20px;">
+                <div class="code-header">
+                    <h3>ESP32 Firmware (Smart_Cane_ESP32.ino)</h3>
+                    <button class="copy-btn" onclick="copyCode('esp-code')">نسخ الكود</button>
+                </div>
+                <pre><code id="esp-code">#include &lt;Wire.h&gt;
+#include &lt;SPI.h&gt;
+#include &lt;SD.h&gt;
+#include &lt;TinyGPSPlus.h&gt;
 
 const int TRIG = 5, ECHO = 18, BUZ = 4, LED = 2;
 const int SD_CS = 15, SD_SCK = 14, SD_MISO = 19, SD_MOSI = 23;
@@ -65,8 +425,8 @@ void initCompass() {
   }
 }
 
-int16_t rdBE() { uint8_t a = Wire.read(); uint8_t b = Wire.read(); return (int16_t)((a << 8) | b); }
-int16_t rdLE() { uint8_t a = Wire.read(); uint8_t b = Wire.read(); return (int16_t)((b << 8) | a); }
+int16_t rdBE() { uint8_t a = Wire.read(); uint8_t b = Wire.read(); return (int16_t)((a &lt;&lt; 8) | b); }
+int16_t rdLE() { uint8_t a = Wire.read(); uint8_t b = Wire.read(); return (int16_t)((b &lt;&lt; 8) | a); }
 
 int readHeading() {
   int16_t x, y, z;
@@ -80,7 +440,7 @@ int readHeading() {
     x = rdLE(); y = rdLE(); z = rdLE();
   } else return -1;
   float h = atan2((float)y, (float)x) * 180.0 / PI;
-  if (h < 0) h += 360;
+  if (h &lt; 0) h += 360;
   return (int)h;
 }
 
@@ -92,16 +452,16 @@ float readOnce() {
   feedGPS();
   if (d == 0) return 999;
   float cm = d * 0.0343 / 2;
-  if (cm < 4) return 999;          // أقل من 4 سم = شوشرة
+  if (cm &lt; 4) return 999;
   return cm;
 }
 
-float readCm() {                    // الوسيط من 5 قراءات
+float readCm() {
   float v[5];
-  for (int i = 0; i < 5; i++) { v[i] = readOnce(); delay(12); }
-  for (int i = 0; i < 4; i++)
-    for (int j = i + 1; j < 5; j++)
-      if (v[j] < v[i]) { float t = v[i]; v[i] = v[j]; v[j] = t; }
+  for (int i = 0; i &lt; 5; i++) { v[i] = readOnce(); delay(12); }
+  for (int i = 0; i &lt; 4; i++)
+    for (int j = i + 1; j &lt; 5; j++)
+      if (v[j] &lt; v[i]) { float t = v[i]; v[i] = v[j]; v[j] = t; }
   return v[2];
 }
 
@@ -121,7 +481,7 @@ void setup() {
   pinMode(BUZ, OUTPUT);  pinMode(LED, OUTPUT);
   initCompass();
   initSD();
-  for (int i = 0; i < 3; i++) { setAlarm(true); delay(300); setAlarm(false); delay(300); }
+  for (int i = 0; i &lt; 3; i++) { setAlarm(true); delay(300); setAlarm(false); delay(300); }
 }
 
 void loop() {
@@ -129,22 +489,22 @@ void loop() {
   float dist = readCm();
   unsigned long now = millis();
 
-  if (dist > 100) {
+  if (dist &gt; 100) {
     setAlarm(false); alarmOn = false;
-  } else if (dist <= 30) {
+  } else if (dist &lt;= 30) {
     setAlarm(true); alarmOn = true; lastToggle = now;
   } else {
     unsigned long gap = map((long)dist, 30, 100, 100, 800);
-    if (alarmOn && now - lastToggle >= 60) { setAlarm(false); alarmOn = false; lastToggle = now; }
-    else if (!alarmOn && now - lastToggle >= gap) { setAlarm(true); alarmOn = true; lastToggle = now; }
+    if (alarmOn &amp;&amp; now - lastToggle &gt;= 60) { setAlarm(false); alarmOn = false; lastToggle = now; }
+    else if (!alarmOn &amp;&amp; now - lastToggle &gt;= gap) { setAlarm(true); alarmOn = true; lastToggle = now; }
   }
 
   int hdg = readHeading();
 
-  if (!sdOk && now - lastSdTry >= 5000) { initSD(); lastSdTry = now; }
-  if (sdOk && now - lastLog >= 5000) { logSD((int)dist, hdg); lastLog = now; }
+  if (!sdOk &amp;&amp; now - lastSdTry &gt;= 5000) { initSD(); lastSdTry = now; }
+  if (sdOk &amp;&amp; now - lastLog &gt;= 5000) { logSD((int)dist, hdg); lastLog = now; }
 
-  if (now - lastSend >= 200) {
+  if (now - lastSend &gt;= 200) {
     bool fix = gps.location.isValid();
     Serial.printf("{\"d\":%d,\"fix\":%d,\"lat\":%.6f,\"lon\":%.6f,\"sat\":%d,\"hdg\":%d,\"sd\":%d,\"sdmb\":%u}\n",
       (int)dist, fix ? 1 : 0,
@@ -153,15 +513,15 @@ void loop() {
       hdg, sdOk ? 1 : 0, (unsigned)sdMB);
     lastSend = now;
   }
-}
-كودesp32
-      
-systemctl --user stop cane 2>/dev/null
-cd ~/cane_project
-cp cane.py cane.py.bak9 2>/dev/null
-source ~/cane/bin/activate
-cat > cane.py <<'EOF'
-import glob, json, os, re, time, threading, subprocess, serial, wave, hashlib
+}</code></pre>
+            </div>
+
+            <div class="card">
+                <div class="code-header">
+                    <h3>Raspberry Pi 5 Code (cane.py)</h3>
+                    <button class="copy-btn" onclick="copyCode('pi-code')">نسخ الكود</button>
+                </div>
+                <pre><code id="pi-code">import glob, json, os, re, time, threading, subprocess, serial, wave, hashlib
 import urllib.request
 import cv2
 from flask import Flask, Response, jsonify
@@ -181,447 +541,23 @@ PIPER = "/home/asim/cane/bin/piper"
 CACHE = "/home/asim/voices/cache"
 os.makedirs(CACHE, exist_ok=True)
 
-AR = {
-    "person": "شخص", "chair": "كرسي", "couch": "كنبة", "bed": "سرير",
-    "dining table": "ترابيزة", "tv": "تلفزيون", "laptop": "لابتوب",
-    "bottle": "إزازة", "cup": "كوباية", "car": "عربية",
-    "bicycle": "عجلة", "motorcycle": "موتوسيكل", "bus": "أوتوبيس",
-    "truck": "عربية نقل", "train": "قطر", "boat": "مركب",
-    "dog": "كلب", "cat": "قطة", "horse": "حصان", "cow": "بقرة", "sheep": "خروف",
-    "bench": "كنبة طويلة", "potted plant": "نبات", "toilet": "حمام",
-    "sink": "حوض", "refrigerator": "تلاجة", "oven": "فرن",
-    "microwave": "ميكروويف", "book": "كتاب", "cell phone": "موبايل",
-    "traffic light": "إشارة مرور", "stop sign": "علامة وقوف",
-    "fire hydrant": "حنفية حريق", "parking meter": "عداد انتظار",
-    "backpack": "شنطة ضهر", "suitcase": "شنطة سفر", "umbrella": "شمسية",
-    "vase": "فازة", "clock": "ساعة حيطة",
-}
+# باقي سكربت cane.py كما تم رفعه للمستودع</code></pre>
+            </div>
+        </section>
 
-SIDES = ["على الشمال", "قدامك", "على اليمين"]
-UNKNOWN = "عائق قدامك، ممكن يكون جدار أو حاجة مش معروفة"
-DIRS = ["شمال", "شمال شرق", "شرق", "جنوب شرق", "جنوب", "جنوب غرب", "غرب", "شمال غرب"]
+    </div>
 
-state = {
-    "d": 999, "fix": 0, "lat": 0, "lon": 0, "sat": 0, "hdg": -1,
-    "sd": 0, "sdmb": 0, "esp": False,
-    "last": "", "objects": [], "fps": 0, "warn": "", "dir": "",
-    "voice_ready": False,
-    "v5": None, "under_now": False, "under_past": False,
-    "temp": None, "load": 0, "sink": "", "vol": "", "bt": [],
-}
-latest = {"jpg": None}
-recent = {"dets": [], "t": 0}
-lock = threading.Lock()
+    <footer>
+        <p>Smart Cane Project — Pharos University in Alexandria © 2026</p>
+    </footer>
 
-def run(cmd, timeout=3):
-    try:
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout).stdout.strip()
-    except Exception:
-        return ""
-
-def read_esp():
-    while True:
-        try:
-            ports = glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*")
-            if not ports:
-                state["esp"] = False
-                time.sleep(2)
-                continue
-            ser = serial.Serial(ports[0], 115200, timeout=1)
-            while True:
-                line = ser.readline().decode(errors="ignore").strip()
-                if line.startswith("{"):
-                    try:
-                        state.update(json.loads(line))
-                        state["esp"] = True
-                    except ValueError:
-                        pass
-        except Exception:
-            state["esp"] = False
-            time.sleep(2)
-
-threading.Thread(target=read_esp, daemon=True).start()
-
-def sys_loop():
-    while True:
-        s = {}
-        out = run(["vcgencmd", "pmic_read_adc"])
-        m = re.search(r"EXT5V_V volt\(\d+\)=([\d.]+)V", out)
-        s["v5"] = round(float(m.group(1)), 2) if m else None
-        try:
-            val = int(run(["vcgencmd", "get_throttled"]).split("=")[1], 16)
-        except Exception:
-            val = 0
-        s["under_now"] = bool(val & 0x1)
-        s["under_past"] = bool(val & 0x10000)
-        m = re.search(r"([\d.]+)", run(["vcgencmd", "measure_temp"]))
-        s["temp"] = float(m.group(1)) if m else None
-        s["load"] = round(os.getloadavg()[0], 2)
-        desc = run(["wpctl", "inspect", "@DEFAULT_AUDIO_SINK@"])
-        m = re.search(r'node.description = "([^"]+)"', desc)
-        s["sink"] = m.group(1) if m else ""
-        s["vol"] = run(["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"]).replace("Volume: ", "")
-        bt = run(["bluetoothctl", "devices", "Connected"])
-        s["bt"] = [l.split(" ", 2)[2] for l in bt.splitlines() if l.startswith("Device") and len(l.split(" ", 2)) == 3]
-        state.update(s)
-        time.sleep(3)
-
-threading.Thread(target=sys_loop, daemon=True).start()
-
-speaker = None
-_flip = [0]
-
-def clip(text):
-    path = os.path.join(CACHE, hashlib.md5(text.encode()).hexdigest() + ".wav")
-    if not os.path.exists(path):
-        tmp = path + ".tmp.wav"
-        subprocess.run([PIPER, "--model", VOICE, "--output_file", tmp],
-                       input=text, text=True, capture_output=True, timeout=60)
-        if os.path.exists(tmp):
-            os.rename(tmp, path)
-    return path if os.path.exists(path) else None
-
-def join_wavs(paths):
-    _flip[0] ^= 1
-    out = f"/tmp/cane_msg_{_flip[0]}.wav"
-    chunks, params = [], None
-    for p in paths:
-        with wave.open(p, "rb") as w:
-            if params is None:
-                params = w.getparams()
-            chunks.append(w.readframes(w.getnframes()))
-    silence = b"\x00" * (int(params.framerate * LEAD) * params.sampwidth * params.nchannels)
-    with wave.open(out, "wb") as o:
-        o.setparams(params)
-        o.writeframes(silence)
-        for c in chunks:
-            o.writeframes(c)
-    return out
-
-def play(paths, urgent=False):
-    global speaker
-    paths = [p for p in paths if p]
-    if not paths:
-        return False
-    busy = speaker is not None and speaker.poll() is None
-    if busy and not urgent:
-        return False
-    if busy:
-        speaker.terminate()
-    try:
-        speaker = subprocess.Popen(["paplay", join_wavs(paths)])
-        return True
-    except Exception:
-        return False
-
-def fallback(text, urgent):
-    global speaker
-    busy = speaker is not None and speaker.poll() is None
-    if busy and not urgent:
-        return False
-    if busy:
-        speaker.terminate()
-    speaker = subprocess.Popen(["espeak-ng", "-v", "ar", "-s", "140", text])
-    return True
-
-def say(text, urgent=False):
-    def work():
-        p = None
-        if state["voice_ready"]:
-            try:
-                p = clip(text)
-            except Exception:
-                p = None
-        if p:
-            play([p], urgent)
-        else:
-            fallback(text, urgent)
-    threading.Thread(target=work, daemon=True).start()
-    return True
-
-def pregen():
-    texts = ["العصاية جاهزة", "انتبه", "قف", UNKNOWN] + SIDES + list(AR.values()) \
-            + [f"على بعد {n} سنتي" for n in range(10, 101, 10)]
-    for t in texts:
-        try:
-            clip(t)
-        except Exception:
-            pass
-    state["voice_ready"] = True
-    say("العصاية جاهزة", urgent=True)
-
-fallback("العصاية بتجهز", True)
-threading.Thread(target=pregen, daemon=True).start()
-
-def warn_loop():
-    last = 0
-    prev_d = 999
-    prev_key = None
-    prev_danger = False
-    clear_since = time.time()
-    while True:
-        time.sleep(0.05)
-        d = state["d"]
-        now = time.time()
-        if d >= OBSTACLE_CM:
-            if now - clear_since > 3:
-                prev_key = None
-                prev_danger = False
-                prev_d = 999
-            continue
-        clear_since = now
-
-        busy = speaker is not None and speaker.poll() is None
-        danger = d <= DANGER_CM
-        escalate = (danger and not prev_danger) or (prev_d - d >= 30)
-        if busy and not escalate:
-            continue
-        if now - last < WARN_GAP and not escalate:
-            continue
-
-        dets = []
-        if now - recent["t"] <= FRESH_SEC:
-            dets = [x for x in recent["dets"] if x["name"] in AR]
-        key = "unknown"
-        seq = []
-        if prev_key is None:
-            seq.append("انتبه")
-        if dets:
-            center = [x for x in dets if 160 <= x["cx"] <= 480] or dets
-            best = max(center, key=lambda x: x["area"])
-            key = best["name"]
-            side = SIDES[0] if best["cx"] < 213 else SIDES[2] if best["cx"] > 427 else SIDES[1]
-            seq += [AR[best["name"]], side]
-        elif prev_key is None:
-            seq.append(UNKNOWN)
-        n = max(10, min(100, int(round(d / 10.0)) * 10))
-        seq.append(f"على بعد {n} سنتي")
-        if danger and not prev_danger:
-            seq.insert(0, "قف")
-
-        ok = False
-        if state["voice_ready"]:
-            try:
-                ok = play([clip(t) for t in seq], urgent=escalate)
-            except Exception:
-                ok = False
-        if not ok:
-            fallback(" ".join(seq), escalate)
-        state["warn"] = " ".join(seq)
-        state["last"] = state["warn"]
-        prev_key = key
-        prev_d = d
-        prev_danger = danger
-        last = now
-
-threading.Thread(target=warn_loop, daemon=True).start()
-
-def heading_name():
-    h = state["hdg"]
-    if h is None or h < 0:
-        return ""
-    h = (h + HEADING_OFFSET) % 360
-    return DIRS[int(round(h / 45.0)) % 8]
-
-def reverse_geocode(lat, lon):
-    try:
-        url = ("https://nominatim.openstreetmap.org/reverse?format=json&zoom=18"
-               f"&accept-language=ar&lat={lat}&lon={lon}")
-        req = urllib.request.Request(url, headers={"User-Agent": "smart-cane"})
-        with urllib.request.urlopen(req, timeout=3) as r:
-            name = json.loads(r.read().decode()).get("display_name", "")
-        return "، ".join(name.split(", ")[:3])
-    except Exception:
-        return ""
-
-next_loc = time.time() + LOCATION_EVERY
-
-def announce_location():
-    global next_loc
-    parts = []
-    dn = heading_name()
-    if dn:
-        parts.append(f"اتجاهك {dn}")
-    if state["fix"]:
-        place = reverse_geocode(state["lat"], state["lon"])
-        if place:
-            parts.append(f"الموقع الحالي {place}")
-        else:
-            parts.append(f"الموقع الحالي خط عرض {state['lat']:.4f} وخط طول {state['lon']:.4f}")
-    else:
-        parts.append("الجي بي إس لسه بيدور على أقمار")
-    say("، ".join(parts))
-    next_loc = time.time() + LOCATION_EVERY
-
-PAGE = """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>العصاية الذكية</title>
-<style>
-body{font-family:sans-serif;background:#111;color:#eee;margin:0;padding:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.card{background:#1d1d1d;border-radius:12px;padding:14px}
-h3{margin:0 0 8px;color:#8ab4f8}
-img{width:100%;border-radius:8px}
-.big{font-size:2em;font-weight:bold}
-.bar{height:14px;background:#333;border-radius:7px;overflow:hidden}
-#fill{height:100%;background:#4caf50;width:0}
-#needle{width:0;height:0;margin:10px auto;border-left:14px solid transparent;
-border-right:14px solid transparent;border-bottom:70px solid #f44336;transition:transform .3s}
-.ok{color:#4caf50}.warn{color:#ff9800}.bad{color:#f44336}
-button{background:#8ab4f8;border:0;border-radius:8px;padding:10px 16px;font-size:1em;margin-top:8px}
-small{color:#999}
-a{color:#8ab4f8}
-</style></head><body>
-<h2>العصاية الذكية</h2>
-<div class="grid">
-<div class="card" style="grid-column:1/-1"><h3>الكاميرا</h3><img src="/video">
-<div>الكاميرا شايفة: <b id="objs">--</b></div><small id="fps"></small></div>
-
-<div class="card"><h3>آخر تحذير</h3>
-<div class="big" style="font-size:1.3em" id="warn">--</div></div>
-
-<div class="card"><h3>الباور</h3>
-<div class="big" id="v5">--</div><div id="pstat">--</div>
-<small id="pextra"></small></div>
-
-<div class="card"><h3>الصوت</h3>
-<div id="sink">--</div><div id="bt"></div><div id="vol"></div>
-<div id="vr"></div>
-<button onclick="fetch('/test_sound')">جرّب الصوت</button></div>
-
-<div class="card"><h3>المسافة (ألتراسونيك)</h3>
-<div class="big"><span id="d">--</span> سم</div>
-<div class="bar"><div id="fill"></div></div></div>
-
-<div class="card"><h3>الـGPS</h3>
-<div id="gps">--</div><div><a id="map" target="_blank">افتح على الخريطة</a></div></div>
-
-<div class="card"><h3>الكومباس</h3><div class="big"><span id="hdg">--</span>° <small id="dir"></small></div>
-<div id="needle"></div></div>
-
-<div class="card"><h3>كارت الـSD</h3><div class="big" id="sd">--</div><small>بيسجّل log.csv كل 5 ثواني</small></div>
-
-<div class="card"><h3>الـESP32</h3><div class="big" id="esp">--</div></div>
-
-<div class="card"><h3>الريسبيري</h3>
-<div>حرارة: <b id="temp">--</b>°</div><div>حِمل المعالج: <b id="load">--</b></div></div>
-</div>
-<script>
-function $(i){return document.getElementById(i)}
-async function tick(){
- try{
-  const s = await (await fetch('/data')).json();
-  $('d').textContent = s.d>=999?'مفيش حاجة':s.d;
-  const f = $('fill'); const pct = s.d>=100?0:Math.max(0,100-s.d);
-  f.style.width = pct+'%'; f.style.background = s.d<=30?'#f44336':(s.d<=60?'#ff9800':'#4caf50');
-  $('objs').textContent = s.objects.length ? s.objects.join('، ') : 'مفيش حاجة';
-  $('fps').textContent = 'سرعة التعرف: '+s.fps+' إطار/ثانية';
-  $('warn').textContent = s.warn || '--';
-  $('gps').textContent = s.fix
-    ? ('lat '+s.lat.toFixed(6)+' , lon '+s.lon.toFixed(6)+' ('+s.sat+' أقمار)')
-    : ('بيدوّر على أقمار... ('+s.sat+')');
-  $('map').href = s.fix ? ('https://www.google.com/maps?q='+s.lat+','+s.lon) : '#';
-  $('hdg').textContent = s.hdg<0?'--':s.hdg;
-  $('dir').textContent = s.dir || '';
-  $('needle').style.transform = 'rotate('+(s.hdg<0?0:s.hdg)+'deg)';
-  $('esp').textContent = s.esp?'متصل':'مش متصل';
-  $('esp').className = 'big '+(s.esp?'ok':'bad');
-  $('sd').textContent = s.sd ? ('شغال ('+s.sdmb+' MB)') : 'مش شغال';
-  $('sd').className = 'big '+(s.sd?'ok':'bad');
-  $('temp').textContent = s.temp===null?'--':s.temp;
-  $('load').textContent = s.load;
-  if(s.v5===null){ $('v5').textContent='--'; $('pstat').textContent='مش قادر أقرا الجهد'; }
-  else{
-   $('v5').textContent = s.v5+' V';
-   let c='ok', t='الباور تمام';
-   if(s.v5<4.65){c='bad';t='الباور ناقص';}
-   else if(s.v5<4.8){c='warn';t='الباور ضعيف شوية';}
-   else if(s.v5>5.3){c='bad';t='الباور زايد';}
-   if(s.under_now){c='bad';t='نقص كهرباء دلوقتي';}
-   $('v5').className='big '+c; $('pstat').textContent=t; $('pstat').className=c;
-  }
-  $('pextra').textContent = s.under_past ? 'حصل نقص كهرباء من وقت ما اشتغل' : '';
-  $('sink').textContent = s.sink ? ('المخرج: '+s.sink) : 'مفيش مخرج صوت';
-  $('bt').textContent = s.bt.length ? ('بلوتوث متصل: '+s.bt.join('، ')) : 'مفيش بلوتوث متصل';
-  $('vol').textContent = s.vol ? ('الصوت: '+s.vol) : '';
-  $('vr').textContent = s.voice_ready ? 'الجمل الصوتية جاهزة' : 'بيجهّز الجمل الصوتية...';
- }catch(e){}
-}
-setInterval(tick,700); tick();
-</script></body></html>"""
-
-app = Flask(__name__)
-
-@app.route("/")
-def index():
-    return PAGE
-
-@app.route("/data")
-def data():
-    return jsonify(state)
-
-@app.route("/test_sound")
-def test_sound():
-    say("تجربة الصوت، واحد اتنين تلاتة", urgent=True)
-    return "ok"
-
-def gen():
-    while True:
-        state["_watch"] = time.time()
-        with lock:
-            jpg = latest["jpg"]
-        if jpg:
-            yield (b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + jpg + b"\r\n")
-        time.sleep(0.1)
-
-@app.route("/video")
-def video():
-    return Response(gen(), mimetype="multipart/x-mixed-replace; boundary=frame")
-
-threading.Thread(
-    target=lambda: app.run(host="0.0.0.0", port=5000, threaded=True),
-    daemon=True).start()
-
-model = YOLO("yolov8n.pt")
-cam = Picamera2()
-cam.configure(cam.create_preview_configuration(main={"size": (640, 480), "format": "RGB888"}))
-cam.start()
-
-t0 = time.time(); frames = 0
-while True:
-    frame = cam.capture_array()
-    res = model(frame, imgsz=320, conf=0.4, verbose=False)[0]
-
-    dets = []
-    for b in res.boxes:
-        name = res.names[int(b.cls)]
-        x1, y1, x2, y2 = b.xyxy[0].tolist()
-        dets.append({"name": name, "conf": float(b.conf),
-                     "cx": (x1 + x2) / 2, "area": (x2 - x1) * (y2 - y1)})
-    if dets:
-        recent["dets"] = dets
-        recent["t"] = time.time()
-    state["objects"] = [f"{AR.get(x['name'], x['name'])} {int(x['conf'] * 100)}%" for x in dets]
-    state["dir"] = heading_name()
-
-    if time.time() - state.get("_watch", 0) < 3 and time.time() - state.get("_enc", 0) > 0.25:
-        state["_enc"] = time.time()
-        small = cv2.resize(res.plot(), (320, 240))
-        ok, buf = cv2.imencode(".jpg", small, [cv2.IMWRITE_JPEG_QUALITY, 50])
-        if ok:
-            with lock:
-                latest["jpg"] = buf.tobytes()
-
-    frames += 1
-    if time.time() - t0 >= 2:
-        state["fps"] = round(frames / (time.time() - t0), 1)
-        frames = 0; t0 = time.time()
-
-    if time.time() >= next_loc and state["d"] >= OBSTACLE_CM and state["voice_ready"]:
-        next_loc = time.time() + 10
-        threading.Thread(target=announce_location, daemon=True).start()
-
-    time.sleep(0.05)
-EOF
-python3 -m py_compile cane.py && echo SYNTAX_OK
-كود الرسبيري
+    <script>
+        function copyCode(id) {
+            const code = document.getElementById(id).innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                alert('تم نسخ الكود');
+            });
+        }
+    </script>
+</body>
+</html>
