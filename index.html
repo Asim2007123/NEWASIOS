@@ -1,121 +1,290 @@
-<div class="card">
-    <div class="code-header">
-        <h3>Raspberry Pi 5 Code (cane.py)</h3>
-        <button class="copy-btn" onclick="copyCode('pi-code')">نسخ الكود</button>
-    </div>
-    <pre><code id="pi-code">import glob, json, os, re, time, threading, subprocess, serial, wave, hashlib
-import urllib.request
-import cv2
-from flask import Flask, Response, jsonify
-from picamera2 import Picamera2
-from ultralytics import YOLO
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>العصا الذكية للمكفوفين | Smart Cane Project</title>
+    <style>
+        :root {
+            --bg: #0b1120;
+            --surface: #1e293b;
+            --surface-light: #334155;
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+        nav {
+            background: rgba(11, 17, 32, 0.92);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--surface-light);
+            padding: 14px 20px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        nav a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        nav a:hover {
+            color: var(--accent);
+        }
+        header {
+            background: linear-gradient(135deg, #020617 0%, #0f172a 55%, #1e293b 100%);
+            text-align: center;
+            padding: 75px 20px 55px;
+            border-bottom: 2px solid var(--accent);
+        }
+        header .badge {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            margin-bottom: 14px;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+        }
+        header h1 {
+            font-size: 2.6rem;
+            color: #fff;
+            margin-bottom: 12px;
+        }
+        header p {
+            color: var(--muted);
+            font-size: 1.1rem;
+            max-width: 760px;
+            margin: 0 auto 24px;
+        }
+        .btn {
+            display: inline-block;
+            background: var(--accent);
+            color: #0f172a;
+            padding: 12px 26px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .btn:hover {
+            background: var(--accent-hover);
+        }
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        section {
+            margin-bottom: 60px;
+            scroll-margin-top: 70px;
+        }
+        .section-title {
+            font-size: 1.75rem;
+            color: var(--accent);
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: var(--accent);
+            margin: 10px auto 0;
+            border-radius: 2px;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 18px;
+        }
+        .card {
+            background: var(--surface);
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid var(--surface-light);
+        }
+        .card h3 {
+            color: #fff;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        .card p {
+            color: var(--muted);
+            font-size: 0.96rem;
+        }
+        .step-num {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            background: var(--accent);
+            color: #0f172a;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .media-card {
+            background: var(--surface);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--surface-light);
+        }
+        .media-card img, .media-card video {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+            display: block;
+            background: #000;
+        }
+        .media-card .caption {
+            padding: 12px 14px;
+            text-align: center;
+            font-size: 0.92rem;
+            color: var(--text);
+        }
+        .supervisor-box {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            padding: 22px;
+            text-align: center;
+            max-width: 560px;
+            margin: 0 auto 28px;
+        }
+        .supervisor-box span {
+            color: var(--accent);
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .supervisor-box h3 {
+            font-size: 1.45rem;
+            color: #fff;
+            direction: ltr;
+        }
+        .group-title {
+            color: var(--accent);
+            font-size: 1.2rem;
+            margin: 18px 0 12px;
+        }
+        .team-card {
+            background: var(--surface);
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--surface-light);
+        }
+        .team-card h4 {
+            color: #fff;
+            font-size: 1.05rem;
+            direction: ltr;
+        }
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .copy-btn {
+            background: var(--accent);
+            color: #0f172a;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        pre {
+            background: #020617;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            direction: ltr;
+            text-align: left;
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+            font-size: 0.86rem;
+            max-height: 380px;
+            border: 1px solid var(--surface-light);
+        }
+        footer {
+            background: #020617;
+            text-align: center;
+            padding: 28px 20px;
+            color: var(--muted);
+            border-top: 1px solid var(--surface-light);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
 
-OBSTACLE_CM = 100
-DANGER_CM = 30
-WARN_GAP = 2.5
-FRESH_SEC = 1.5
-LOCATION_EVERY = 60
-HEADING_OFFSET = 0
-LEAD = 0.15
+    <nav>
+        <a href="#about">عن المشروع</a>
+        <a href="#how-it-works">شغال إزاي؟</a>
+        <a href="#gallery">صور وكواليس</a>
+        <a href="#team">فريق العمل</a>
+        <a href="#code">الأكواد</a>
+    </nav>
 
-VOICE = "/home/asim/voices/ar_JO-kareem-medium.onnx"
-PIPER = "/home/asim/cane/bin/piper"
-CACHE = "/home/asim/voices/cache"
-os.makedirs(CACHE, exist_ok=True)
+    <header>
+        <span class="badge">كلية الهندسة - جامعة فاروس 2026</span>
+        <h1>العصا الذكية للمكفوفين | Smart Cane</h1>
+        <p>نظام هندسي متكامل يدمج ESP32 مع Raspberry Pi 5 والكاميرا والحساسات لمساعدة المكفوفين على التنقل بأمان وتنبيههم صوتياً ومكانياً.</p>
+        <a href="#gallery" class="btn">استعراض الصور والفيديوهات</a>
+    </header>
 
-app = Flask(__name__)
+    <div class="container">
 
-# إعداد الكاميرا والذكاء الاصطناعي
-camera = Picamera2()
-config = camera.create_video_configuration(main={"size": (640, 480), "format": "RGB888"})
-camera.configure(config)
-camera.start()
-model = YOLO("yolov8n.pt")
+        <section id="about">
+            <h2 class="section-title">فايدة المشروع وبيعمل إيه؟</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <h3>الهدف الأساسي</h3>
+                    <p>توفير وسيلة تنقل أكثر أماناً واستقلالية للمكفوفين وضعاف البصر لتقليل مخاطر الاصطدام بالعوائق اليومية.</p>
+                </div>
+                <div class="card">
+                    <h3>إدراك المحيط</h3>
+                    <p>قياس المسافة أمام المستخدم عبر Ultrasonic مع كاميرا متصلة بـ Raspberry Pi 5 للتعرف على الأجسام والعوائق.</p>
+                </div>
+                <div class="card">
+                    <h3>تنبيه وتسجيل</h3>
+                    <p>إطلاق تنبيهات صوتية وضوئية وبازر، مع تحديد الموقع عبر GPS والبوصلة وتسجيل البيانات على كارت SD.</p>
+                </div>
+            </div>
+        </section>
 
-def speak(text):
-    if not text: return
-    hashed = hashlib.md5(text.encode()).hexdigest()
-    out = os.path.join(CACHE, f"{hashed}.wav")
-    if not os.path.exists(out):
-        try:
-            p = subprocess.run([PIPER, "-m", VOICE, "-f", out], input=text.encode(), capture_output=True, timeout=4)
-            if p.returncode != 0: out = None
-        except Exception: out = None
-    if out and os.path.exists(out):
-        subprocess.run(["ffplay", "-nodisp", "-autoexit", out], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
-lat, lon, sat, hdg, dist, fix, sd_ok, sd_mb = 0, 0, 0, 0, 999, False, False, 0
-lock = threading.Lock()
-
-def serial_reader():
-    global lat, lon, sat, hdg, dist, fix, sd_ok, sd_mb
-    ser = serial.Serial('/dev/ttyAMA0', 115200, timeout=1)
-    while True:
-        try:
-            line = ser.readline().decode('utf-8').strip()
-            if not line: continue
-            data = json.loads(line)
-            with lock:
-                dist = data.get('d', 999)
-                fix = bool(data.get('fix', 0))
-                lat = data.get('lat', 0.0)
-                lon = data.get('lon', 0.0)
-                sat = data.get('sat', 0)
-                hdg = data.get('hdg', 0)
-                sd_ok = bool(data.get('sd', 0))
-                sd_mb = data.get('sdmb', 0)
-        except Exception: pass
-
-threading.Thread(target=serial_reader, daemon=True).start()
-
-def yolo_worker():
-    last_speak_time = 0
-    while True:
-        try:
-            img = camera.capture_array()
-            results = model.predict(img, imgsz=320, conf=0.5, verbose=False)
-            objs = results[0].boxes
-            
-            with lock:
-                cur_dist = dist
-                current_fix = fix
-                current_loc = (lat, lon)
-            
-            detected = False
-            if objs:
-                for cls, box in zip(objs.cls, objs.xywh):
-                    name = model.names[int(cls)]
-                    x, y, w, h = box[0]
-                    if name in ['person', 'chair', 'bench', 'traffic light', 'stop sign', 'car', 'truck']:
-                        detected = True
-                        break
-
-            if cur_dist <= OBSTACLE_CM:
-                if time.time() - last_speak_time > WARN_GAP:
-                    if cur_dist <= DANGER_CM:
-                        threading.Thread(target=speak, args=("خطر، عائق قريب جداً",)).start()
-                    else:
-                        threading.Thread(target=speak, args=("عائق أمامك",)).start()
-                    last_speak_time = time.time()
-            elif detected:
-                if time.time() - last_speak_time > WARN_GAP:
-                    threading.Thread(target=speak, args=("تنبيه، جسم متحرك أمامك",)).start()
-                    last_speak_time = time.time()
-            
-            time.sleep(0.1)
-        except Exception: pass
-
-threading.Thread(target=yolo_worker, daemon=True).start()
-
-@app.route('/status')
-def status():
-    with lock:
-        return jsonify({
-            'dist': dist, 'fix': fix, 'lat': lat, 'lon': lon,
-            'sat': sat, 'hdg': hdg, 'sd_ok': sd_ok, 'sd_mb': sd_mb,
-            'status': 'OK' if fix else 'GPS SEARCHING'
-        })
-
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, threaded=True)</code></pre>
-</div>
+        <section id="how-it-works">
+            <h2 class="section-title">المشروع شغال إزاي؟</h2>
+            <div class="grid-2">
+                <div class="card">
+                    <span class="step-num">1</span>
+                    <h3>قراءة الحساسات (ESP32)</h3>
+                    <p>يقرأ حساس المسافة (GPIO 5/18)، والبوصلة (I2C)، والـ GPS (Serial2)، ويسجل log.csv على كارت SD، ويرسل JSON كل 2
