@@ -94,7 +94,7 @@
         }
         section {
             margin-bottom: 60px;
-            scroll-margin-top: 70px;
+            scroll-margin-top: 72px;
         }
         .section-title {
             font-size: 1.75rem;
@@ -183,108 +183,4 @@
             margin-bottom: 4px;
         }
         .supervisor-box h3 {
-            font-size: 1.45rem;
-            color: #fff;
-            direction: ltr;
-        }
-        .group-title {
-            color: var(--accent);
-            font-size: 1.2rem;
-            margin: 18px 0 12px;
-        }
-        .team-card {
-            background: var(--surface);
-            padding: 18px;
-            border-radius: 12px;
-            text-align: center;
-            border: 1px solid var(--surface-light);
-        }
-        .team-card h4 {
-            color: #fff;
-            font-size: 1.05rem;
-            direction: ltr;
-        }
-        .code-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 10px;
-            flex-wrap: wrap;
-        }
-        .copy-btn {
-            background: var(--accent);
-            color: #0f172a;
-            border: none;
-            padding: 7px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-        pre {
-            background: #020617;
-            color: #e2e8f0;
-            padding: 15px;
-            border-radius: 8px;
-            overflow-x: auto;
-            direction: ltr;
-            text-align: left;
-            font-family: Consolas, Monaco, 'Courier New', monospace;
-            font-size: 0.86rem;
-            max-height: 380px;
-            border: 1px solid var(--surface-light);
-        }
-        footer {
-            background: #020617;
-            text-align: center;
-            padding: 28px 20px;
-            color: var(--muted);
-            border-top: 1px solid var(--surface-light);
-            font-size: 0.9rem;
-        }
-    </style>
-</head>
-<body>
-
-    <nav>
-        <a href="#about">عن المشروع</a>
-        <a href="#how-it-works">شغال إزاي؟</a>
-        <a href="#gallery">صور وكواليس</a>
-        <a href="#team">فريق العمل</a>
-        <a href="#code">الأكواد</a>
-    </nav>
-
-    <header>
-        <span class="badge">كلية الهندسة - جامعة فاروس 2026</span>
-        <h1>العصا الذكية للمكفوفين | Smart Cane</h1>
-        <p>نظام هندسي متكامل يدمج ESP32 مع Raspberry Pi 5 والكاميرا والحساسات لمساعدة المكفوفين على التنقل بأمان وتنبيههم صوتياً ومكانياً.</p>
-        <a href="#gallery" class="btn">استعراض الصور والفيديوهات</a>
-    </header>
-
-    <div class="container">
-
-        <section id="about">
-            <h2 class="section-title">فايدة المشروع وبيعمل إيه؟</h2>
-            <div class="grid-3">
-                <div class="card">
-                    <h3>الهدف الأساسي</h3>
-                    <p>توفير وسيلة تنقل أكثر أماناً واستقلالية للمكفوفين وضعاف البصر لتقليل مخاطر الاصطدام بالعوائق اليومية.</p>
-                </div>
-                <div class="card">
-                    <h3>إدراك المحيط</h3>
-                    <p>قياس المسافة أمام المستخدم عبر Ultrasonic مع كاميرا متصلة بـ Raspberry Pi 5 للتعرف على الأجسام والعوائق.</p>
-                </div>
-                <div class="card">
-                    <h3>تنبيه وتسجيل</h3>
-                    <p>إطلاق تنبيهات صوتية وضوئية وبازر، مع تحديد الموقع عبر GPS والبوصلة وتسجيل البيانات على كارت SD.</p>
-                </div>
-            </div>
-        </section>
-
-        <section id="how-it-works">
-            <h2 class="section-title">المشروع شغال إزاي؟</h2>
-            <div class="grid-2">
-                <div class="card">
-                    <span class="step-num">1</span>
-                    <h3>قراءة الحساسات (ESP32)</h3>
-                    <p>يقرأ حساس المسافة (GPIO 5/18)، والبوصلة (I2C)، والـ GPS (Serial2)، ويسجل log.csv على كارت SD، ويرسل JSON كل 2
+            font
